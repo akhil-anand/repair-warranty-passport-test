@@ -9,6 +9,7 @@ notepad .env.local
 npm.cmd run dev
 ```
 
+
 Set a unique owner password of at least 16 characters in `.env.local` before starting the server. Open http://localhost:3000 and choose **Owner dashboard**. The sample passport is at `/passport/sample`.
 
 Register a product to create a public passport with its warranty dates. Under **QR label**, generate and download a PNG for the product. Set `PASSPORT_URL` to the HTTPS deployment origin before printing labels for use outside your development machine. A QR label generated from localhost only works on the machine running the app.
