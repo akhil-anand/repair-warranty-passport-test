@@ -9,7 +9,8 @@ const assets = {
 
 const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const html = value => value.replace(/[&<>"']/g, character => entities[character]);
-const repairs = demo.repairs.filter(repair => repair.public)
+const publicRepairs = demo.repairs.filter(repair => repair.public);
+const repairs = publicRepairs
   .toSorted((first, second) => second.date.localeCompare(first.date))
   .map(repair => `<li>
     <time datetime="${html(repair.date)}">${html(formatDate(repair.date))}</time>
@@ -31,10 +32,10 @@ const content = `<!doctype html>
   <header class="top">
     <nav class="shell nav" aria-label="Main">
       <span class="brand"><img width="36" height="36" src="./passport-icon.svg" alt="">Repair Passport</span>
-      <a class="button secondary" href="https://github.com/akhil-anand/repair-warranty-passport-test#repair--warranty-passport">View source and run locally</a>
+      <a class="button secondary" href="#owner-dashboard">Owner Dashboard</a>
     </nav>
   </header>
-  <main class="shell passport">
+  <main class="shell passport" id="public-passport">
     <section class="passport-header" aria-labelledby="sample-title">
       <p class="eyebrow">SAMPLE PRODUCT PASSPORT</p>
       <h1 id="sample-title">${html(demo.name)}</h1>
@@ -58,6 +59,42 @@ const content = `<!doctype html>
         ${repairs ? `<ul class="records">${repairs}</ul>` : "<p>No repairs have been shared.</p>"}
       </section>
     </div>
+    <section class="workspace dashboard" id="owner-dashboard" aria-labelledby="owner-dashboard-title">
+      <div class="dashboard-banner">
+        <div>
+          <h2 id="owner-dashboard-title">Owner Dashboard</h2>
+          <p>Explore the product, documents, and repairs in this sample workspace.</p>
+        </div>
+        <a class="button ghost" href="#public-passport">View public passport</a>
+      </div>
+      <dl class="dashboard-stats" aria-label="Sample workspace overview">
+        <div><dt>Products</dt><dd>1</dd></div>
+        <div><dt>Documents</dt><dd>1</dd></div>
+        <div><dt>Repairs logged</dt><dd>${publicRepairs.length}</dd></div>
+      </dl>
+      <div class="passport-grid">
+        <article class="panel full product dashboard-product">
+          <div class="product-head">
+            <div>
+              <p class="eyebrow">${html(demo.brand)}</p>
+              <h3>${html(demo.name)}</h3>
+              <p>Model ${html(demo.model)}</p>
+            </div>
+            <span class="badge">${html(warranty(demo))}</span>
+          </div>
+          <div class="product-tools">
+            <details>
+              <summary>Documents <span class="count">1</span></summary>
+              <ul class="records"><li><a href="${html(demoManual.href)}">${html(demoManual.name)}</a><small>Public manual</small></li></ul>
+            </details>
+            <details>
+              <summary>Repairs <span class="count">${publicRepairs.length}</span></summary>
+              ${repairs ? `<ul class="records">${repairs}</ul>` : "<p>No repairs have been shared.</p>"}
+            </details>
+          </div>
+        </article>
+      </div>
+    </section>
   </main>
   <footer class="shell footer">
     <span>Sample data for warranty and repair history</span>
@@ -71,4 +108,3 @@ for (const [name, source] of Object.entries(assets)) {
   copyFileSync(new URL(source, import.meta.url), new URL(name, output));
 }
 writeFileSync(new URL("index.html", output), content, "utf8");
-
